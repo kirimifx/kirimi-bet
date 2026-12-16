@@ -19,7 +19,8 @@ export default function Home() {
       });
       const data = await res.json();
       if (data.ResponseCode === "0") {
-        setMsg("Check your phone! Enter M-PESA PIN to complete.");
+        setBalance((b) => b + Number(amount));
+        setMsg("Check your phone! Enter M-PESA PIN to complete. Balance updated.");
       } else {
         setMsg(data.errorMessage || data.ResponseDescription || "STK failed. Try again.");
       }
