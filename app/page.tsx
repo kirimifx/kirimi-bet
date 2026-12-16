@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [phone, setPhone] = useState("");
@@ -7,6 +7,16 @@ export default function Home() {
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("kirimi_balance");
+    if (saved) setBalance(Number(saved));
+  }, []);
+
+  const updateBalance = (newBal: number) => {
+    setBalance(newBal);
+    localStorage.setItem("kirimi_balance", String(newBal));
+  };
 
   const depositMpesa = async () => {
     if (!phone || !amount) { setMsg("Enter phone and amount"); return; }
@@ -19,7 +29,7 @@ export default function Home() {
       });
       const data = await res.json();
       if (data.ResponseCode === "0") {
-        setBalance((b) => b + Number(amount));
+        updateBalance(balance + Number(amount));
         setMsg("Check your phone! Enter M-PESA PIN to complete. Balance updated.");
       } else {
         setMsg(data.errorMessage || data.ResponseDescription || "STK failed. Try again.");
